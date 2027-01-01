@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#6246a5">
+<title>ماجراجویی ریاضی | تناسب، درصد و تخفیف</title>
+<style>
+:root{--ink:#282344;--purple:#6246a5;--pink:#ff6b9a;--gold:#ffbd4a;--blue:#42a5e8;--green:#25a879}
+*{box-sizing:border-box}
+body{margin:0;font-family:Tahoma,Arial,sans-serif;background:linear-gradient(135deg,#fff0f6,#eaf5ff 55%,#fff7df);color:var(--ink);min-height:100vh;padding:14px}
+.wrap{max-width:760px;margin:auto}
+.hero{background:linear-gradient(120deg,#7657c5,#3f9fca);color:white;border-radius:25px;padding:22px 18px;text-align:center;box-shadow:0 12px 28px #473d7733;position:relative;overflow:hidden}
+.hero:before{content:"✦  ✨  ✦";position:absolute;top:10px;left:14px;font-size:24px;opacity:.55}
+h1{font-size:clamp(24px,5vw,36px);margin:5px 0 9px}
+.hero p{margin:7px 0;line-height:1.8}
+.teacher{display:inline-block;background:#fff;color:#55419a;border-radius:30px;padding:9px 18px;font-weight:bold;margin-top:8px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:14px 0}
+.stat{background:#fff;border:2px solid #e9e2ff;border-radius:16px;text-align:center;padding:10px 5px;font-weight:bold}
+.stat span{display:block;color:var(--purple);font-size:22px;margin-top:5px}
+.card{background:white;border-radius:23px;padding:18px;box-shadow:0 8px 24px #473d7718;margin:12px 0}
+.tag{display:inline-block;border-radius:30px;padding:7px 13px;background:#fff0c9;color:#805300;font-weight:bold;font-size:14px}
+.question{font-size:clamp(18px,4vw,23px);line-height:2;margin:14px 0;text-align:center;font-weight:bold}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{font-family:inherit;border:0;cursor:pointer;font-weight:bold}
+.answer{background:#f3f0ff;border:2px solid #ded5ff;border-radius:15px;padding:15px 8px;color:#49377f;font-size:18px;transition:.15s}
+.answer:active{transform:scale(.97)}
+.answer:disabled{opacity:.75;cursor:default}
+.answer.correct{background:#d9f8e9;border-color:#25a879;color:#126b4b}
+.answer.wrong{background:#ffe1e9;border-color:#ef6b8c;color:#a52c4b}
+.feedback{text-align:center;font-size:17px;font-weight:bold;min-height:34px;margin:13px 0 3px;line-height:1.8}
+.next,.start{display:block;width:100%;background:linear-gradient(90deg,#ff719e,#ffad55);color:white;border-radius:15px;padding:14px;font-size:18px;margin-top:12px;box-shadow:0 5px 0 #df7190}
+.next:disabled{opacity:.45;box-shadow:none}
+.progress{height:12px;background:#eee9fb;border-radius:20px;overflow:hidden;margin-top:12px}
+.bar{height:100%;width:0;background:linear-gradient(90deg,#43a5e8,#38c99b);transition:.3s}
+.small{text-align:center;color:#716b89;font-size:13px;line-height:1.8}
+.hidden{display:none}
+.result{text-align:center}
+.result .emoji{font-size:54px}
+.result h2{color:var(--purple)}
+.result strong{font-size:28px;color:#df6a91}
+footer{text-align:center;padding:12px;color:#625b7a;font-weight:bold}
+@media(max-width:420px){.answers{grid-template-columns:1fr}.stats{gap:6px}.stat{font-size:13px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+  <div style="font-size:30px">🎯 🧠 🎁</div>
+  <h1>ماجراجویی ریاضی</h1>
+  <p>قهرمان تناسب، درصد و تخفیف شو!</p>
+  <div class="teacher">آموزگار: زهرا ضرغامی</div>
+</header>
+<section class="stats">
+  <div class="stat">امتیاز<span id="score">۰</span></div>
+  <div class="stat">مرحله<span id="step">۱ / ۱۰</span></div>
+  <div class="stat">ستاره‌ها<span id="stars">☆ ☆ ☆</span></div>
+</section>
+<section class="card" id="game">
+  <div class="tag" id="topic">🟣 تناسب</div>
+  <div class="progress"><div class="bar" id="bar"></div></div>
+  <div class="question" id="question">برای شروع آماده‌ای؟</div>
+  <div class="answers" id="answers"></div>
+  <div class="feedback" id="feedback">یکی از پاسخ‌ها را انتخاب کن و امتیاز بگیر! 🌟</div>
+  <button class="next" id="next" disabled>مرحله بعدی ⬅</button>
+  <p class="small">هر پاسخ درست = ۱۰ امتیاز • با هر پاسخ درست صدای تشویق پخش می‌شود.</p>
+</section>
+<section class="card hidden result" id="result">
+  <div class="emoji">🏆🎉🌈</div>
+  <h2>آفرین قهرمان ریاضی!</h2>
+  <p>امتیاز نهایی تو:</p>
+  <strong id="finalScore">۰</strong>
+  <p id="rank"></p>
+  <button class="start" id="restart">🔄 بازی دوباره</button>
+</section>
+<footer>🌟 با تلاش و فکر کردن، هر مسئله‌ای حل می‌شود! 🌟</footer>
+</div>
+<script>
+const questions=[
+ {t:"🟣 تناسب",q:"اگر ۳ دفتر ۶۰ هزار تومان باشد، قیمت ۵ دفتر چقدر است؟",a:["۸۰ هزار تومان","۱۰۰ هزار تومان","۱۲۰ هزار تومان","۹۰ هزار تومان"],c:1,why:"قیمت هر دفتر ۲۰ هزار تومان است؛ ۵ × ۲۰ = ۱۰۰ هزار تومان."},
+ {t:"🟣 تناسب",q:"نسبت تعداد مدادهای قرمز به آبی ۲ به ۳ است. اگر ۸ مداد قرمز داشته باشیم، چند مداد آبی داریم؟",a:["۱۰","۱۲","۱۴","۱۶"],c:1,why:"عدد ۲ در ۴ ضرب شده؛ پس ۳ × ۴ = ۱۲."},
+ {t:"🟡 درصد",q:"۲۰ درصدِ عدد ۱۵۰ چند می‌شود؟",a:["۱۵","۲۰","۳۰","۴۰"],c:2,why:"۱۵۰ ÷ ۱۰۰ × ۲۰ = ۳۰."},
+ {t:"🟡 درصد",q:"در یک کلاس ۲۵ نفره، ۵ نفر غایب‌اند. چند درصد دانش‌آموزان غایب‌اند؟",a:["۱۰٪","۱۵٪","۲۰٪","۲۵٪"],c:2,why:"۵ از ۲۵ یعنی یک‌پنجم؛ برابر با ۲۰ درصد."},
+ {t:"🟡 درصد",q:"اگر ۴ قسمت از ۱۰ قسمت مساوی رنگ شده باشد، چند درصد شکل رنگی است؟",a:["۲۰٪","۳۰٪","۴۰٪","۵۰٪"],c:2,why:"۴ دهم برابر با ۴۰ درصد است."},
+ {t:"🛍️ تخفیف",q:"قیمت یک کیف ۲۰۰ هزار تومان است. با ۲۵٪ تخفیف، مقدار تخفیف چقدر است؟",a:["۲۵ هزار","۴۰ هزار","۵۰ هزار","۷۵ هزار"],c:2,why:"۲۵ درصدِ ۲۰۰ هزار تومان برابر ۵۰ هزار تومان است."},
+ {t:"🛍️ تخفیف",q:"کفشی ۴۰۰ هزار تومان قیمت دارد و ۱۰٪ تخفیف خورده است. قیمت پس از تخفیف چقدر است؟",a:["۳۰۰ هزار","۳۴۰ هزار","۳۶۰ هزار","۳۹۰ هزار"],c:2,why:"۱۰ درصدِ ۴۰۰ هزار، ۴۰ هزار است؛ ۴۰۰ − ۴۰ = ۳۶۰ هزار."},
+ {t:"🛍️ تخفیف",q:"پس از ۲۰٪ تخفیف، قیمت یک بازی ۱۶۰ هزار تومان شده است. قیمت اولیه چقدر بوده؟",a:["۱۸۰ هزار","۱۹۰ هزار","۲۰۰ هزار","۲۲۰ هزار"],c:2,why:"۱۶۰ هزار تومان برابر ۸۰ درصد قیمت اولیه است؛ قیمت اولیه ۲۰۰ هزار تومان بوده."},
+ {t:"🟣 تناسب",q:"برای تهیه ۴ لیوان شربت، ۲ قاشق شکر لازم است. برای ۱۰ لیوان چند قاشق شکر لازم داریم؟",a:["۴","۵","۶","۸"],c:1,why:"۱۰ لیوان ۲٫۵ برابر ۴ لیوان است؛ ۲ × ۲٫۵ = ۵ قاشق."},
+ {t:"🌈 چالش نهایی",q:"یک کتاب ۳۰۰ هزار تومان است. ابتدا ۱۰٪ و سپس ۲۰ هزار تومان تخفیف می‌خورد. قیمت نهایی چقدر است؟",a:["۲۳۰ هزار","۲۴۰ هزار","۲۵۰ هزار","۲۷۰ هزار"],c:2,why:"۱۰ درصدِ ۳۰۰ هزار = ۳۰ هزار؛ ۳۰۰ − ۳۰ − ۲۰ = ۲۵۰ هزار تومان."}
+];
+let index=0,score=0,locked=false;
+const fa=n=>String(n).replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[d]);
+const $=id=>document.getElementById(id);
+function sound(correct){
+ try{
+  const ctx=new (window.AudioContext||window.webkitAudioContext)();
+  if(correct){
+   [523,659,784,1046].forEach((f,i)=>{let o=ctx.createOscillator(),g=ctx.createGain();o.type="triangle";o.frequency.value=f;g.gain.setValueAtTime(.0001,ctx.currentTime+i*.11);g.gain.exponentialRampToValueAtTime(.13,ctx.currentTime+i*.11+.025);g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+i*.11+.22);o.connect(g);g.connect(ctx.destination);o.start(ctx.currentTime+i*.11);o.stop(ctx.currentTime+i*.11+.24)});
+  }else{let o=ctx.createOscillator(),g=ctx.createGain();o.type="sine";o.frequency.value=220;g.gain.value=.08;o.connect(g);g.connect(ctx.destination);o.start();o.frequency.exponentialRampToValueAtTime(140,ctx.currentTime+.25);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.3);o.stop(ctx.currentTime+.31)}
+  setTimeout(()=>ctx.close(),1800);
+ }catch(e){}
+}
+function render(){
+ locked=false;let q=questions[index];
+ $("topic").textContent=q.t;$("question").textContent=q.q;$("step").textContent=fa(index+1)+" / "+fa(questions.length);
+ $("score").textContent=fa(score);$("bar").style.width=(index/questions.length*100)+"%";
+ $("feedback").textContent="پاسخ درست را انتخاب کن! 💡";$("next").disabled=true;
+ $("answers").innerHTML="";
+ q.a.forEach((a,i)=>{let b=document.createElement("button");b.className="answer";b.textContent=a;b.onclick=()=>choose(i,b);$("answers").appendChild(b)});
+}
+function choose(i,btn){
+ if(locked)return;locked=true;let q=questions[index],buttons=[...document.querySelectorAll(".answer")];
+ buttons.forEach((b,j)=>{b.disabled=true;if(j===q.c)b.classList.add("correct")});
+ if(i===q.c){score+=10;$("feedback").textContent="آفرین! پاسخ درست است 🎉 "+q.why;sound(true)}
+ else{btn.classList.add("wrong");$("feedback").textContent="اشکالی ندارد؛ یادگیری یعنی تلاش دوباره 🌱 "+q.why;sound(false)}
+ $("score").textContent=fa(score);$("stars").textContent=score>=80?"⭐ ⭐ ⭐":score>=40?"⭐ ⭐ ☆":"⭐ ☆ ☆";
+ $("next").disabled=false;$("next").textContent=index===questions.length-1?"دیدن نتیجه 🏆":"مرحله بعدی ⬅";
+}
+$("next").onclick=()=>{if(!locked)return;index++;if(index<questions.length)render();else finish()};
+function finish(){
+ $("game").classList.add("hidden");$("result").classList.remove("hidden");$("bar").style.width="100%";$("finalScore").textContent=fa(score)+" از "+fa(100);
+ $("rank").textContent=score===100?"بی‌نظیر! تو قهرمان طلایی ریاضی هستی! 🥇":score>=70?"عالی بود! تو یک ستاره‌ی ریاضی هستی! 🌟":score>=40?"آفرین! با تمرین بیشتر می‌درخشی! 💪":"تلاشت ارزشمند است؛ دوباره بازی کن و رکوردت را بهتر کن! 🌈";
+ if(score>=70)sound(true);
+}
+$("restart").onclick=()=>{index=0;score=0;$("result").classList.add("hidden");$("game").classList.remove("hidden");$("stars").textContent="☆ ☆ ☆";render()};
+render();
+</script>
+</body>
+</html>
